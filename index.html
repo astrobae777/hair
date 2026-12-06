@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hair Routine Matrix Widget</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            /* Preset 1: Strawberry Ice Cream Pink */
+            --card-bg: #FFFFFF;
+            --accent-main: #E86A92;
+            --accent-soft: #FDE8EF;
+            --border-glow: #F9C5D5;
+            --shadow-primary: rgba(232, 106, 146, 0.15);
+            --text-main: #2D2325;
+            --text-muted: #82636C;
+            --text-accent: #D44D76;
+            --capsule-bg: #FDF0F4;
+        }
+
+        /* Preset 2: Rose Champagne */
+        [data-theme="rose"] {
+            --card-bg: #FFFFFF;
+            --accent-main: #C87B7B;
+            --accent-soft: #F4E4E1;
+            --border-glow: #EAD0CC;
+            --shadow-primary: rgba(184, 115, 115, 0.12);
+            --text-main: #2D2325;
+            --text-muted: #7A696B;
+            --text-accent: #A85252;
+            --capsule-bg: #F7EBE8;
+        }
+
+        /* Preset 3: Soft Vanilla Cashmere */
+        [data-theme="vanilla"] {
+            --card-bg: #FFFFFF;
+            --accent-main: #B08D57;
+            --accent-soft: #F2EBE0;
+            --border-glow: #E4D9C8;
+            --shadow-primary: rgba(160, 130, 80, 0.12);
+            --text-main: #2B261F;
+            --text-muted: #756D60;
+            --text-accent: #926E38;
+            --capsule-bg: #F5EFE4;
+        }
+
+        /* Preset 4: Muted Sage Mist */
+        [data-theme="sage"] {
+            --card-bg: #FFFFFF;
+            --accent-main: #738A71;
+            --accent-soft: #E2E8E1;
+            --border-glow: #C9D5C7;
+            --shadow-primary: rgba(115, 138, 113, 0.12);
+            --text-main: #1F281E;
+            --text-muted: #626F60;
+            --text-accent: #526B50;
+            --capsule-bg: #E8EFE7;
+        }
+
+        body {
+            background-color: transparent;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .serif-title {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-glow);
+            box-shadow: 0 12px 32px -4px var(--shadow-primary);
+            transition: all 0.3s ease;
+        }
+
+        .inner-box {
+            background: var(--accent-soft);
+            border: 1px solid var(--border-glow);
+            transition: all 0.3s ease;
+        }
+
+        .matrix-row {
+            background-color: #FFFFFF;
+            border: 1px solid var(--border-glow);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .matrix-row:hover {
+            border-color: var(--accent-main);
+        }
+
+        .dragging-row {
+            opacity: 0.45;
+            border: 1.5px dashed var(--accent-main);
+        }
+
+        /* Single-line horizontal days strip */
+        .days-line-scroll {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-glow) transparent;
+            padding-bottom: 3px;
+        }
+
+        .days-line-scroll::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .days-line-scroll::-webkit-scrollbar-thumb {
+            background: var(--border-glow);
+            border-radius: 9999px;
+        }
+
+        .day-pip {
+            flex: 0 0 19px;
+            height: 22px;
+            border-radius: 6px;
+            font-size: 9px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-glow);
+            background-color: #FFFFFF;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.12s ease;
+            position: relative;
+        }
+
+        .day-pip:hover {
+            border-color: var(--accent-main);
+            color: var(--text-main);
+            transform: translateY(-1px);
+        }
+
+        .day-pip.today-pip {
+            border-width: 1.5px;
+            border-color: var(--accent-main);
+            color: var(--text-accent);
+        }
+
+        .day-pip.active-pip {
+            background-color: var(--accent-main);
+            border-color: var(--accent-main);
+            color: #FFFFFF;
+        }
+
+        .pct-pill {
+            background-color: var(--capsule-bg);
+            color: var(--text-accent);
+            border: 1px solid var(--border-glow);
+        }
+
+        /* Category dot tags */
+        .cat-wash { background-color: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
+        .cat-mask { background-color: #FEF9C3; color: #92400E; border: 1px solid #FDE047; }
+        .cat-daily { background-color: #FCE7F3; color: #9D174D; border: 1px solid #F9A8D4; }
+
+        .filter-btn.active-filter {
+            background-color: var(--accent-main);
+            color: #FFFFFF;
+            border-color: var(--accent-main);
+        }
+
+        .theme-btn {
+            border: 1px solid #E5E7EB;
+            color: #374151;
+            font-weight: 600;
+        }
+        .theme-btn:hover {
+            background-color: #F3F4F6;
+        }
+
+        .text-accent-color {
+            color: var(--text-accent);
+        }
+
+        .text-muted-color {
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-3 sm:p-5">
+
+    <!-- MAIN MATRIX CONTAINER -->
+    <div class="w-full max-w-2xl glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+
+        <!-- TOP HEADER -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100 mb-3.5">
+            <div>
+                <span class="text-[10px] font-bold tracking-widest uppercase text-muted-color">
+                    31-DAY ROUTINE MATRIX
+                </span>
+                <h2 class="serif-title text-2xl sm:text-3xl font-bold leading-tight" style="color: var(--text-main);">
+                    Hair Routine <span class="italic text-accent-color">Tracker ✨</span>
+                </h2>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button onclick="openAddModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold text-white shadow-xs transition-transform active:scale-95" style="background-color: var(--accent-main);">
+                    <span>+</span>
+                    <span>Routine</span>
+                </button>
+                <button onclick="clearAllLogs()" class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold uppercase border border-gray-200 text-muted-color hover:text-accent-color transition-colors" title="Clear all 31-day marks">
+                    Reset
+                </button>
+                <button onclick="toggleThemeMenu()" aria-label="Toggle Theme Menu" class="p-2 rounded-xl hover:bg-gray-100 transition-colors text-gray-600 border border-gray-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- THEME MENU -->
+        <div id="theme-menu" class="hidden mb-4 p-2.5 bg-gray-50 rounded-2xl border border-gray-200 flex flex-wrap gap-1.5 shadow-sm">
+            <button onclick="changeTheme('strawberry')" class="theme-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs bg-white">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#E86A92]"></span>
+                <span>Strawberry</span>
+            </button>
+            <button onclick="changeTheme('rose')" class="theme-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs bg-white">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#C87B7B]"></span>
+                <span>Rose</span>
+            </button>
+            <button onclick="changeTheme('vanilla')" class="theme-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs bg-white">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#B08D57]"></span>
+                <span>Vanilla</span>
+            </button>
+            <button onclick="changeTheme('sage')" class="theme-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs bg-white">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#738A71]"></span>
+                <span>Sage</span>
+            </button>
+        </div>
+
+        <!-- FILTER & QUICK SUMMARY BAR -->
+        <div class="inner-box rounded-2xl p-2.5 sm:px-3.5 mb-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1" id="filter-bar">
+                <!-- Dynamically rendered category filter tabs -->
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openCategoriesModal()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-white text-accent-color border border-gray-200 hover:border-current transition-colors" title="Add, rename, or customize categories">
+                    ✎ Categories
+                </button>
+                <div class="text-[11px] font-bold text-accent-color" id="overall-summary">
+                    0 routines active • Tap days 1–31
+                </div>
+            </div>
+        </div>
+
+        <!-- ROUTINE ROWS CONTAINER (EACH ROUTINE = 1 LINE OF DAYS + PERCENTAGE) -->
+        <div id="matrix-rows" class="flex flex-col gap-2.5">
+            <!-- Dynamically rendered rows -->
+        </div>
+
+    </div>
+
+    <!-- CATEGORIES MANAGER MODAL -->
+    <div id="categories-modal" class="hidden fixed inset-0 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-2xl border border-gray-100">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="serif-title text-xl font-bold" style="color: var(--text-main);">Customize Categories</h3>
+                <button onclick="closeCategoriesModal()" class="text-gray-400 hover:text-gray-600 text-xs font-bold">✕</button>
+            </div>
+
+            <p class="text-[11px] text-muted-color mb-3">
+                Edit category labels, pick a tag color, add a new category, or remove unused ones.
+            </p>
+
+            <div id="category-editor-list" class="space-y-2 max-h-56 overflow-y-auto pr-1 mb-3">
+                <!-- Dynamically rendered category rows -->
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 mb-4">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-muted-color block mb-1.5">Add New Category</span>
+                <div class="flex items-center gap-1.5">
+                    <input type="text" id="new-cat-label" placeholder="e.g. Heatless / Styling" class="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs focus:outline-none">
+                    <select id="new-cat-color" class="px-2 py-1.5 rounded-lg border border-gray-200 bg-white text-[11px] font-semibold focus:outline-none">
+                        <option value="blue">Blue</option>
+                        <option value="yellow">Yellow</option>
+                        <option value="pink">Pink</option>
+                        <option value="purple">Lavender</option>
+                        <option value="green">Mint</option>
+                    </select>
+                    <button type="button" onclick="addCategoryItem()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white shrink-0" style="background-color: var(--accent-main);">
+                        Add
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="closeCategoriesModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button onclick="saveCategoriesManager()" class="px-4 py-2 rounded-xl text-xs font-bold text-white transition-colors" style="background-color: var(--accent-main);">Save Categories</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT ROUTINE MODAL -->
+    <div id="routine-modal" class="hidden fixed inset-0 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl border border-gray-100">
+            <h3 id="modal-heading" class="serif-title text-xl font-bold mb-3" style="color: var(--text-main);">Add Hair Routine</h3>
+
+            <div class="space-y-3">
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="text-[10px] font-bold uppercase tracking-wider text-muted-color block mb-1">Emoji</label>
+                        <input type="text" id="modal-emoji" value="🧴" class="w-full px-2 py-2 rounded-xl border border-gray-200 text-sm text-center focus:outline-none">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="text-[10px] font-bold uppercase tracking-wider text-muted-color block mb-1">Category</label>
+                        <div id="modal-type-grid" class="grid grid-cols-2 gap-1 max-h-24 overflow-y-auto pr-0.5">
+                            <!-- Dynamically rendered category buttons -->
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold uppercase tracking-wider text-muted-color block mb-1">Routine Name</label>
+                    <input type="text" id="modal-name" placeholder="e.g. Rosemary Scalp Oil" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 mt-5">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-100 transition-colors">Cancel</button>
+                <button onclick="saveRoutine()" class="px-4 py-2 rounded-xl text-xs font-bold text-white transition-colors" style="background-color: var(--accent-main);">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tactile Web Audio Feedback
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playChime() {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } catch (e) {}
+        }
+
+        function playClick() {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } catch (e) {}
+        }
+
+        // Starter routines designed for multi-routine tracking (easily handles 10–15+)
+        let routines = [
+            { id: 'r1', emoji: '🫧', type: 'WASH', name: 'Clarifying Detox Wash', days: [2, 9, 16, 23] },
+            { id: 'r2', emoji: '🍯', type: 'MASK', name: 'Deep Moisture Mask', days: [5, 12, 19, 26] },
+            { id: 'r3', emoji: '🌿', type: 'MASK', name: 'Rosemary Scalp Oil', days: [2, 5, 9, 12, 16, 19] },
+            { id: 'r4', emoji: '🎀', type: 'DAILY', name: 'Silk Bonnet & Ends Oil', days: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
+        ];
+
+        // Customizable top filter categories
+        let categories = [
+            { id: 'WASH', label: 'Wash', color: 'blue' },
+            { id: 'MASK', label: 'Masks & Oils', color: 'yellow' },
+            { id: 'DAILY', label: 'Daily', color: 'pink' }
+        ];
+
+        let draftCategories = [];
+        const todayDate = new Date().getDate();
+        let activeFilter = 'ALL';
+        let editingId = null;
+        let modalType = 'WASH';
+        let dragIdx = null;
+
+        function getColorBadgeClass(color) {
+            switch (color) {
+                case 'yellow': return 'bg-[#FEF9C3] text-[#92400E] border border-[#FDE047]';
+                case 'pink': return 'bg-[#FCE7F3] text-[#9D174D] border border-[#F9A8D4]';
+                case 'purple': return 'bg-[#F3E8FF] text-[#6B21A8] border border-[#D8B4FE]';
+                case 'green': return 'bg-[#DCFCE7] text-[#166534] border border-[#86EFAC]';
+                case 'blue':
+                default: return 'bg-[#DBEAFE] text-[#1E40AF] border border-[#93C5FD]';
+            }
+        }
+
+        function getTypeBadge(typeId) {
+            const found = categories.find(c => c.id === typeId);
+            if (found) {
+                return { cls: getColorBadgeClass(found.color), label: found.label };
+            }
+            return { cls: 'bg-gray-100 text-gray-600 border border-gray-200', label: typeId || 'Routine' };
+        }
+
+        function renderFilterBar() {
+            const filterBar = document.getElementById('filter-bar');
+            filterBar.innerHTML = '';
+
+            // Always include "All" tab first
+            const allBtn = document.createElement('button');
+            allBtn.type = 'button';
+            allBtn.dataset.filter = 'ALL';
+            allBtn.className = `filter-btn px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border transition-colors ${
+                activeFilter === 'ALL' ? 'active-filter border-transparent' : 'bg-white text-muted-color border-gray-200'
+            }`;
+            allBtn.innerText = 'All';
+            allBtn.onclick = () => setFilter('ALL');
+            filterBar.appendChild(allBtn);
+
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.filter = cat.id;
+                const isSelected = activeFilter === cat.id;
+                btn.className = `filter-btn px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border transition-colors ${
+                    isSelected ? 'active-filter border-transparent' : 'bg-white text-muted-color border-gray-200'
+                }`;
+                btn.innerText = cat.label;
+                btn.onclick = () => setFilter(cat.id);
+                filterBar.appendChild(btn);
+            });
+        }
+
+        function calcPercentage(daysArr) {
+            const count = Array.isArray(daysArr) ? daysArr.length : 0;
+            return Math.round((count / 31) * 100);
+        }
+
+        function renderMatrix() {
+            renderFilterBar();
+            const container = document.getElementById('matrix-rows');
+            container.innerHTML = '';
+
+            const visibleRoutines = activeFilter === 'ALL'
+                ? routines
+                : routines.filter(r => r.type === activeFilter);
+
+            if (visibleRoutines.length === 0) {
+                container.innerHTML = `
+                    <div class="p-6 text-center rounded-2xl border border-dashed border-gray-200 text-xs text-muted-color">
+                        No hair routines in this category yet. Click <strong class="text-accent-color">+ Routine</strong> to add one!
+                    </div>
+                `;
+            }
+
+            visibleRoutines.forEach((routine) => {
+                const realIndex = routines.findIndex(r => r.id === routine.id);
+                const pct = calcPercentage(routine.days);
+                const badge = getTypeBadge(routine.type);
+
+                const row = document.createElement('div');
+                row.className = 'matrix-row rounded-2xl p-3 flex flex-col gap-2';
+                row.draggable = true;
+
+                row.addEventListener('dragstart', (e) => {
+                    dragIdx = realIndex;
+                    e.dataTransfer.effectAllowed = 'move';
+                    row.classList.add('dragging-row');
+                });
+                row.addEventListener('dragend', () => {
+                    row.classList.remove('dragging-row');
+                    dragIdx = null;
+                });
+                row.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                });
+                row.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    if (dragIdx !== null && dragIdx !== realIndex) {
+                        playClick();
+                        const moved = routines.splice(dragIdx, 1)[0];
+                        routines.splice(realIndex, 0, moved);
+                        renderMatrix();
+                        saveState();
+                    }
+                });
+
+                // Top line: Routine Name + Type + Percentage + Edit/Delete
+                const topBar = document.createElement('div');
+                topBar.className = 'flex items-center justify-between gap-2';
+                topBar.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-xs text-gray-300 hover:text-gray-500 cursor-grab select-none" title="Drag to reorder">⋮⋮</span>
+                        <span class="text-base shrink-0">${routine.emoji}</span>
+                        <span class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-main);">${routine.name}</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${badge.cls}">${badge.label}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="pct-pill px-2 py-0.5 rounded-full text-[10px] font-bold" title="${routine.days.length} of 31 days">
+                            ${pct}% <span class="opacity-75 font-semibold">(${routine.days.length}/31)</span>
+                        </span>
+                        <button onclick="openEditModal('${routine.id}')" class="p-1 text-gray-300 hover:text-gray-600 transition-colors" title="Edit routine">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                            </svg>
+                        </button>
+                        <button onclick="deleteRoutine('${routine.id}')" class="p-1 text-gray-300 hover:text-red-400 transition-colors" title="Delete routine">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+
+                // Bottom line: Days 1 to 31 in a single horizontal line
+                const daysLine = document.createElement('div');
+                daysLine.className = 'days-line-scroll';
+
+                for (let d = 1; d <= 31; d++) {
+                    const isActive = routine.days.includes(d);
+                    const isToday = d === todayDate;
+
+                    const pip = document.createElement('button');
+                    pip.type = 'button';
+                    pip.className = `day-pip ${isActive ? 'active-pip' : ''} ${isToday ? 'today-pip' : ''}`;
+                    pip.innerText = d;
+                    pip.title = `${routine.name} — Day ${d}${isToday ? ' (Today)' : ''}`;
+                    pip.onclick = () => toggleDayForRoutine(routine.id, d);
+                    daysLine.appendChild(pip);
+                }
+
+                row.appendChild(topBar);
+                row.appendChild(daysLine);
+                container.appendChild(row);
+            });
+
+            updateSummary();
+        }
+
+        function toggleDayForRoutine(routineId, day) {
+            const target = routines.find(r => r.id === routineId);
+            if (!target) return;
+
+            const idx = target.days.indexOf(day);
+            if (idx > -1) {
+                playClick();
+                target.days.splice(idx, 1);
+            } else {
+                playChime();
+                target.days.push(day);
+                target.days.sort((a, b) => a - b);
+            }
+
+            renderMatrix();
+            saveState();
+        }
+
+        function deleteRoutine(id) {
+            playClick();
+            routines = routines.filter(r => r.id !== id);
+            renderMatrix();
+            saveState();
+        }
+
+        function setFilter(filterKey) {
+            playClick();
+            activeFilter = filterKey;
+            renderFilterBar();
+            renderMatrix();
+        }
+
+        function updateSummary() {
+            const summaryEl = document.getElementById('overall-summary');
+            if (routines.length === 0) {
+                summaryEl.innerText = '0 routines active';
+                return;
+            }
+            const totalMarks = routines.reduce((sum, r) => sum + r.days.length, 0);
+            const avgPct = Math.round(
+                routines.reduce((sum, r) => sum + calcPercentage(r.days), 0) / routines.length
+            );
+            summaryEl.innerText = `${routines.length} routines • ${totalMarks} logs • ${avgPct}% avg`;
+        }
+
+        function clearAllLogs() {
+            playClick();
+            routines = routines.map(r => ({ ...r, days: [] }));
+            renderMatrix();
+            saveState();
+        }
+
+        // Top Categories Manager Modal Logic
+        function openCategoriesModal() {
+            playClick();
+            draftCategories = categories.map(c => ({ ...c }));
+            renderCategoryEditorList();
+            document.getElementById('new-cat-label').value = '';
+            document.getElementById('new-cat-color').value = 'blue';
+            document.getElementById('categories-modal').classList.remove('hidden');
+        }
+
+        function closeCategoriesModal() {
+            playClick();
+            document.getElementById('categories-modal').classList.add('hidden');
+        }
+
+        function renderCategoryEditorList() {
+            const listEl = document.getElementById('category-editor-list');
+            listEl.innerHTML = '';
+
+            draftCategories.forEach((cat, idx) => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center gap-1.5 p-2 rounded-xl bg-gray-50 border border-gray-200';
+                item.innerHTML = `
+                    <div class="flex flex-col gap-0.5">
+                        <button type="button" onclick="moveCategoryDraft(${idx}, -1)" class="text-[9px] leading-none text-gray-400 hover:text-gray-700 px-1" title="Move up">▲</button>
+                        <button type="button" onclick="moveCategoryDraft(${idx}, 1)" class="text-[9px] leading-none text-gray-400 hover:text-gray-700 px-1" title="Move down">▼</button>
+                    </div>
+                    <input type="text" value="${cat.label.replace(/"/g, '&quot;')}" onchange="updateCategoryDraftLabel(${idx}, this.value)" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-gray-200 bg-white text-xs font-semibold focus:outline-none">
+                    <select onchange="updateCategoryDraftColor(${idx}, this.value)" class="px-1.5 py-1 rounded-lg border border-gray-200 bg-white text-[11px] font-semibold focus:outline-none">
+                        <option value="blue" ${cat.color === 'blue' ? 'selected' : ''}>Blue</option>
+                        <option value="yellow" ${cat.color === 'yellow' ? 'selected' : ''}>Yellow</option>
+                        <option value="pink" ${cat.color === 'pink' ? 'selected' : ''}>Pink</option>
+                        <option value="purple" ${cat.color === 'purple' ? 'selected' : ''}>Lavender</option>
+                        <option value="green" ${cat.color === 'green' ? 'selected' : ''}>Mint</option>
+                    </select>
+                    <button type="button" onclick="removeCategoryDraft(${idx})" class="p-1 text-gray-400 hover:text-red-500 text-xs font-bold" title="Delete category">✕</button>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        function updateCategoryDraftLabel(idx, val) {
+            const trimmed = val.trim();
+            if (trimmed && draftCategories[idx]) {
+                draftCategories[idx].label = trimmed;
+            }
+        }
+
+        function updateCategoryDraftColor(idx, color) {
+            if (draftCategories[idx]) {
+                draftCategories[idx].color = color;
+            }
+        }
+
+        function moveCategoryDraft(idx, delta) {
+            const targetIdx = idx + delta;
+            if (targetIdx < 0 || targetIdx >= draftCategories.length) return;
+            playClick();
+            const [item] = draftCategories.splice(idx, 1);
+            draftCategories.splice(targetIdx, 0, item);
+            renderCategoryEditorList();
+        }
+
+        function removeCategoryDraft(idx) {
+            if (draftCategories.length <= 1) return;
+            playClick();
+            draftCategories.splice(idx, 1);
+            renderCategoryEditorList();
+        }
+
+        function addCategoryItem() {
+            const inputEl = document.getElementById('new-cat-label');
+            const colorEl = document.getElementById('new-cat-color');
+            const label = inputEl.value.trim();
+            if (!label) return;
+
+            playClick();
+            const baseId = label.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'CAT';
+            const uniqueId = `${baseId}_${Date.now().toString().slice(-4)}`;
+            draftCategories.push({
+                id: uniqueId,
+                label,
+                color: colorEl.value || 'blue'
+            });
+            inputEl.value = '';
+            renderCategoryEditorList();
+        }
+
+        function saveCategoriesManager() {
+            if (draftCategories.length === 0) return;
+            playChime();
+            const fallbackId = draftCategories[0].id;
+            const validIds = new Set(draftCategories.map(c => c.id));
+
+            categories = draftCategories.map(c => ({ ...c }));
+            routines = routines.map(r => validIds.has(r.type) ? r : { ...r, type: fallbackId });
+
+            if (activeFilter !== 'ALL' && !validIds.has(activeFilter)) {
+                activeFilter = 'ALL';
+            }
+
+            closeCategoriesModal();
+            renderMatrix();
+            saveState();
+        }
+
+        // Modal Logic
+        function renderModalTypeGrid() {
+            const grid = document.getElementById('modal-type-grid');
+            grid.innerHTML = '';
+
+            categories.forEach(cat => {
+                const isSelected = cat.id === modalType;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isSelected
+                    ? `py-1.5 px-2 rounded-xl text-[10px] font-bold truncate ring-2 ring-offset-1 ${getColorBadgeClass(cat.color)}`
+                    : 'py-1.5 px-2 rounded-xl text-[10px] font-bold truncate bg-gray-50 text-gray-500 border border-gray-200';
+                btn.innerText = cat.label;
+                btn.onclick = () => pickModalType(cat.id);
+                grid.appendChild(btn);
+            });
+        }
+
+        function pickModalType(type) {
+            playClick();
+            modalType = type;
+            renderModalTypeGrid();
+        }
+
+        function openAddModal() {
+            playClick();
+            editingId = null;
+            document.getElementById('modal-heading').innerText = 'Add Hair Routine';
+            document.getElementById('modal-emoji').value = '🧴';
+            document.getElementById('modal-name').value = '';
+            const defaultType = (activeFilter !== 'ALL' && categories.some(c => c.id === activeFilter))
+                ? activeFilter
+                : (categories[0]?.id || 'WASH');
+            pickModalType(defaultType);
+            document.getElementById('routine-modal').classList.remove('hidden');
+        }
+
+        function openEditModal(id) {
+            playClick();
+            const item = routines.find(r => r.id === id);
+            if (!item) return;
+
+            editingId = id;
+            document.getElementById('modal-heading').innerText = 'Edit Hair Routine';
+            document.getElementById('modal-emoji').value = item.emoji;
+            document.getElementById('modal-name').value = item.name;
+            const itemType = categories.some(c => c.id === item.type) ? item.type : (categories[0]?.id || 'WASH');
+            pickModalType(itemType);
+            document.getElementById('routine-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            playClick();
+            editingId = null;
+            document.getElementById('routine-modal').classList.add('hidden');
+        }
+
+        function saveRoutine() {
+            const emoji = document.getElementById('modal-emoji').value.trim() || '🧴';
+            const name = document.getElementById('modal-name').value.trim();
+            if (!name) return;
+
+            playChime();
+
+            if (editingId) {
+                const target = routines.find(r => r.id === editingId);
+                if (target) {
+                    target.emoji = emoji;
+                    target.type = modalType;
+                    target.name = name;
+                }
+            } else {
+                routines.push({
+                    id: Date.now().toString(),
+                    emoji,
+                    type: modalType,
+                    name,
+                    days: []
+                });
+            }
+
+            closeModal();
+            renderMatrix();
+            saveState();
+        }
+
+        // Theme Menu
+        function toggleThemeMenu() {
+            playClick();
+            document.getElementById('theme-menu').classList.toggle('hidden');
+        }
+
+        function changeTheme(themeName) {
+            playChime();
+            const root = document.documentElement;
+            if (themeName === 'strawberry') {
+                root.removeAttribute('data-theme');
+            } else {
+                root.setAttribute('data-theme', themeName);
+            }
+            try {
+                localStorage.setItem('boss_hair_matrix_theme', themeName);
+            } catch (e) {}
+            document.getElementById('theme-menu').classList.add('hidden');
+        }
+
+        // Persistence
+        function saveState() {
+            try {
+                localStorage.setItem('boss_hair_matrix_data', JSON.stringify({
+                    routines,
+                    categories
+                }));
+            } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const savedTheme = localStorage.getItem('boss_hair_matrix_theme');
+                if (savedTheme) changeTheme(savedTheme);
+
+                const raw = localStorage.getItem('boss_hair_matrix_data');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        routines = parsed;
+                    } else if (parsed && typeof parsed === 'object') {
+                        if (Array.isArray(parsed.routines)) routines = parsed.routines;
+                        if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+                            categories = parsed.categories;
+                        }
+                    }
+                }
+            } catch (e) {}
+        }
+
+        window.onload = function() {
+            loadState();
+            renderMatrix();
+        };
+    </script>
+</body>
+</html>
