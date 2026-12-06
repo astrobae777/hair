@@ -18,6 +18,8 @@
             /* Preset 1: Strawberry Ice Cream Pink */
             --card-bg: #FFFFFF;
             --accent-main: #E86A92;
+            --day-ticked-bg: #F29AB7;
+            --day-ticked-border: #EA82A4;
             --accent-soft: #FDE8EF;
             --border-glow: #F9C5D5;
             --shadow-primary: rgba(232, 106, 146, 0.15);
@@ -31,6 +33,8 @@
         [data-theme="rose"] {
             --card-bg: #FFFFFF;
             --accent-main: #C87B7B;
+            --day-ticked-bg: #DBA1A1;
+            --day-ticked-border: #D18E8E;
             --accent-soft: #F4E4E1;
             --border-glow: #EAD0CC;
             --shadow-primary: rgba(184, 115, 115, 0.12);
@@ -44,6 +48,8 @@
         [data-theme="vanilla"] {
             --card-bg: #FFFFFF;
             --accent-main: #B08D57;
+            --day-ticked-bg: #CBB084;
+            --day-ticked-border: #BE9F6E;
             --accent-soft: #F2EBE0;
             --border-glow: #E4D9C8;
             --shadow-primary: rgba(160, 130, 80, 0.12);
@@ -57,6 +63,8 @@
         [data-theme="sage"] {
             --card-bg: #FFFFFF;
             --accent-main: #738A71;
+            --day-ticked-bg: #9BB099;
+            --day-ticked-border: #879E85;
             --accent-soft: #E2E8E1;
             --border-glow: #C9D5C7;
             --shadow-primary: rgba(115, 138, 113, 0.12);
@@ -109,7 +117,8 @@
         .days-line-scroll {
             display: flex;
             align-items: center;
-            gap: 3px;
+            gap: 4px;
+            width: 100%;
             overflow-x: auto;
             scrollbar-width: thin;
             scrollbar-color: var(--border-glow) transparent;
@@ -126,10 +135,10 @@
         }
 
         .day-pip {
-            flex: 0 0 19px;
-            height: 22px;
-            border-radius: 6px;
-            font-size: 9px;
+            flex: 1 0 22px;
+            height: 26px;
+            border-radius: 7px;
+            font-size: 10px;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
@@ -155,8 +164,8 @@
         }
 
         .day-pip.active-pip {
-            background-color: var(--accent-main);
-            border-color: var(--accent-main);
+            background-color: var(--day-ticked-bg);
+            border-color: var(--day-ticked-border);
             color: #FFFFFF;
         }
 
@@ -196,10 +205,10 @@
     </style>
 </head>
 
-<body class="min-h-screen flex items-center justify-center p-3 sm:p-5">
+<body class="min-h-screen flex items-start sm:items-center justify-center p-2 sm:p-4">
 
-    <!-- MAIN MATRIX CONTAINER -->
-    <div class="w-full max-w-2xl glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+    <!-- MAIN MATRIX CONTAINER (FULL-PAGE WIDE) -->
+    <div class="w-full max-w-none glass-card rounded-3xl p-4 sm:p-6 relative overflow-hidden">
 
         <!-- TOP HEADER -->
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100 mb-3.5">
